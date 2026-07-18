@@ -322,6 +322,15 @@ document.addEventListener('pointerdown',e=>{
 .unit:hover{box-shadow:0 0 30px rgba(255,200,87,.45);transform:translateY(-4px)}
 
 </style>
+
+<style id="v22extra">
+.typing-cursor{border-right:2px solid #ffd166;animation:blink .8s step-end infinite}
+@keyframes blink{50%{border-color:transparent}}
+.memory-gallery{max-width:700px;margin:40px auto;text-align:center}
+.memory-gallery img{width:100%;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.memory-gallery .controls button{margin:8px;padding:10px 18px;border-radius:999px;border:none}
+</style>
+
 </head>
 <body>
 
@@ -480,7 +489,7 @@ document.addEventListener('pointerdown',e=>{
   <h3>Proof that you're an angel</h3>
   <button class="proof-btn" id="proofBtn">See proof</button>
   <div class="proof-photo" id="proofPhoto">
-    <img src="us.jpg" alt="Us">
+    <img src="Screenshot_20260718_155349.jpg" alt="Us">
     <p>exhibit A: that smile</p>
   </div>
 </div>
@@ -688,6 +697,34 @@ document.addEventListener('pointerdown',e=>{
  }
 });
 
+</script>
+
+<section class="memory-gallery">
+<h2>❤️ Our Little Memories ❤️</h2>
+<img id="memImg" src="Screenshot_20260718_155349.jpg" alt="Memory">
+<p id="memCap">Every moment with you is my favorite.</p>
+<div class="controls">
+<button onclick="prevMem()">⬅ Previous</button>
+<button onclick="nextMem()">Next ➡</button>
+</div>
+</section>
+
+<script>
+(function(){
+ const letter=document.querySelector('.letter');
+ if(letter){
+  const ps=letter.querySelectorAll('p');
+  ps.forEach(p=>{
+    const t=p.textContent; p.textContent=''; p.classList.add('typing-cursor');
+    let i=0; const id=setInterval(()=>{if(i<t.length){p.textContent+=t[i++]}else{p.classList.remove('typing-cursor');clearInterval(id)}},20);
+  });
+ }
+ const imgs=['Screenshot_20260718_155349.jpg'];
+ const caps=['One smile, one butterfly, and one of my favorite memories with you. ❤️'];
+ let idx=0;
+ window.nextMem=()=>{idx=(idx+1)%imgs.length;memImg.src=imgs[idx];memCap.textContent=caps[idx];}
+ window.prevMem=()=>{idx=(idx+imgs.length-1)%imgs.length;memImg.src=imgs[idx];memCap.textContent=caps[idx];}
+})();
 </script>
 </body>
 </html>

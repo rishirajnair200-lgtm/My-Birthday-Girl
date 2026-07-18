@@ -6,7 +6,30 @@
 <title>Happy Birthday Manya</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Quicksand:wght@400;500;600;700&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.2/confetti.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.2/confetti.browser.min.js">
+// V2.1 additions
+setInterval(()=>{
+ const s=document.createElement('div');
+ s.className='shooting-star';
+ s.style.left=(60+Math.random()*40)+'vw';
+ s.style.top=(Math.random()*30)+'vh';
+ document.body.appendChild(s);
+ setTimeout(()=>s.remove(),1500);
+},5000);
+
+document.addEventListener('pointerdown',e=>{
+ for(let i=0;i<8;i++){
+  const h=document.createElement('div');
+  h.className='tap-heart';
+  h.textContent='💖';
+  h.style.left=(e.clientX+(Math.random()*50-25))+'px';
+  h.style.top=(e.clientY+(Math.random()*50-25))+'px';
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),900);
+ }
+});
+
+</script>
 <style>
   :root{
     --bg-deep: #150c2b;
@@ -289,6 +312,15 @@
   @media (prefers-reduced-motion: reduce){
     .flame-svg, .title-wrap h2, .reveal h2, .heart, .star, .cake-scene.walk-off{ animation: none !important; }
   }
+
+/* V2.1 additions */
+.shooting-star{position:fixed;width:2px;height:2px;background:#fff;box-shadow:0 0 12px #fff;pointer-events:none;z-index:1;animation:shoot 1.4s linear forwards}
+@keyframes shoot{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(-220px,220px) scale(.2);opacity:0}}
+.tap-heart{position:fixed;font-size:20px;pointer-events:none;animation:tapFloat .9s ease-out forwards;z-index:9999}
+@keyframes tapFloat{to{transform:translateY(-70px) scale(1.8);opacity:0}}
+.unit{transition:.3s;box-shadow:0 0 20px rgba(255,200,87,.12)}
+.unit:hover{box-shadow:0 0 30px rgba(255,200,87,.45);transform:translateY(-4px)}
+
 </style>
 </head>
 <body>
@@ -633,6 +665,29 @@
     setTimeout(revealLetter, 5000);
     setTimeout(revealProof, 6600);
   }
+
+// V2.1 additions
+setInterval(()=>{
+ const s=document.createElement('div');
+ s.className='shooting-star';
+ s.style.left=(60+Math.random()*40)+'vw';
+ s.style.top=(Math.random()*30)+'vh';
+ document.body.appendChild(s);
+ setTimeout(()=>s.remove(),1500);
+},5000);
+
+document.addEventListener('pointerdown',e=>{
+ for(let i=0;i<8;i++){
+  const h=document.createElement('div');
+  h.className='tap-heart';
+  h.textContent='💖';
+  h.style.left=(e.clientX+(Math.random()*50-25))+'px';
+  h.style.top=(e.clientY+(Math.random()*50-25))+'px';
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),900);
+ }
+});
+
 </script>
 </body>
 </html>

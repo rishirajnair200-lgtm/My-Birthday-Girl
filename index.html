@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Manya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Quicksand:wght@400;500;600;700&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.2/confetti.browser.min.js"></script>
+<style>
+  :root{
+    --bg-deep: #150c2b;
+    --bg-mid: #241540;
+    --gold: #ffc857;
+    --pink: #ff6ea8;
+    --lavender: #c9b6e4;
+    --cream: #f6ede3;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html,body{
+    height:100%;
+    background: radial-gradient(ellipse at 50% -10%, var(--bg-mid), var(--bg-deep) 60%);
+    font-family:'Quicksand', sans-serif;
+    color:var(--cream);
+    overflow-x:hidden;
+    min-height:100vh;
+  }
+  body{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    padding:6vh 5vw 10vh;
+    position:relative;
+  }
+
+  /* ambient stars */
+  .stars{ position:fixed; inset:0; z-index:0; pointer-events:none; }
+  .star{
+    position:absolute; width:2px; height:2px; background:var(--cream);
+    border-radius:50%; opacity:.5;
+    animation: twinkle 3s ease-in-out infinite;
+  }
+  @keyframes twinkle{ 0%,100%{opacity:.15;} 50%{opacity:.9;} }
+
+  /* floating hearts */
+  .heart{
+    position:fixed; bottom:-40px; z-index:1; pointer-events:none;
+    font-size: 1.4rem; color: var(--pink);
+    opacity:.85; filter: drop-shadow(0 0 6px rgba(255,110,168,.6));
+    animation-name: floatUp; animation-timing-function: ease-in; animation-iteration-count: infinite;
+  }
+  @keyframes floatUp{
+    0%{ transform: translateY(0) translateX(0) rotate(0deg); opacity:0; }
+    10%{ opacity:.9; }
+    100%{ transform: translateY(-110vh) translateX(var(--drift,20px)) rotate(20deg); opacity:0; }
+  }
+
+  h1.eyebrow{
+    position:relative; z-index:2;
+    font-family:'Quicksand'; font-weight:600; letter-spacing:.35em;
+    text-transform:uppercase; font-size:.72rem; color:var(--lavender);
+    margin-bottom:1.1rem; text-align:center; line-height:2;
+  }
+
+  .title-wrap{ position:relative; z-index:2; text-align:center; margin-bottom:2.2rem; }
+  .title-wrap h2{
+    font-family:'Fraunces', serif; font-weight:600; font-style:italic;
+    font-size: clamp(2.2rem, 7vw, 4.4rem);
+    line-height:1.05;
+    background: linear-gradient(90deg, var(--gold), var(--pink), var(--lavender), var(--gold));
+    background-size: 300% 100%;
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation: hueShift 6s linear infinite;
+  }
+  @keyframes hueShift{ 0%{background-position:0% 50%;} 100%{background-position:300% 50%;} }
+  .name-gap{ margin-left:0.22em; }
+  .title-wrap p{ margin-top:1.7rem; font-family:'Caveat', cursive; font-weight:600; font-size:1.5rem; color:var(--cream); opacity:.9; }
+
+  /* cake scene */
+  .cake-scene{
+    position:relative; z-index:2;
+    width: min(220px, 60vw);
+    margin: 1rem auto 2.6rem;
+  }
+  .cake-scene svg{ width:100%; height:auto; display:block; overflow:visible; }
+  .cake-scene.walk-off{ animation: walkOff 1.9s ease-in forwards; }
+  @keyframes walkOff{
+    0%{ transform: translate(0,0); }
+    10%{ transform: translate(3%, -8px); }
+    22%{ transform: translate(14%, 0); }
+    34%{ transform: translate(28%, -8px); }
+    46%{ transform: translate(45%, 0); }
+    60%{ transform: translate(65%, -8px); }
+    75%{ transform: translate(90%, 0); }
+    100%{ transform: translate(150%, -4px); opacity:0; }
+  }
+  .flame-svg{
+    transform-box: fill-box; transform-origin: 50% 100%;
+    animation: flicker 1.6s ease-in-out infinite;
+  }
+  @keyframes flicker{
+    0%,100%{ transform: scaleY(1) rotate(-2deg); }
+    25%{ transform: scaleY(1.1) rotate(3deg); }
+    50%{ transform: scaleY(0.92) rotate(-3deg); }
+    75%{ transform: scaleY(1.06) rotate(2deg); }
+  }
+  .flame-svg.blown{ animation:none; opacity:0; transition: opacity .4s; }
+  .smoke-svg{
+    transform-box: fill-box; transform-origin: 50% 100%;
+    opacity:0;
+  }
+  .smoke-svg.blown{ animation: smokeRise 1.8s ease-out forwards; }
+  @keyframes smokeRise{
+    0%{ opacity:.6; transform: translateY(0) scale(1); }
+    100%{ opacity:0; transform: translateY(-32px) scale(2.2); }
+  }
+
+  /* countdown */
+  .countdown-label{
+    position:relative; z-index:2; font-size:.78rem; letter-spacing:.25em;
+    text-transform:uppercase; color:var(--lavender); margin-bottom: .9rem;
+    text-align:center;
+  }
+  #countdownSection{
+    display:flex; flex-direction:column; align-items:center;
+  }
+  .countdown{
+    position:relative; z-index:2;
+    display:flex; gap: clamp(10px, 2.6vw, 22px);
+  }
+  .unit{
+    display:flex; flex-direction:column; align-items:center;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: .9rem clamp(.7rem, 2.4vw, 1.4rem);
+    min-width: clamp(58px, 14vw, 88px);
+    backdrop-filter: blur(6px);
+  }
+  .unit .num{
+    font-family:'Fraunces', serif; font-weight:600;
+    font-size: clamp(1.7rem, 5.6vw, 2.8rem);
+    color: var(--cream);
+    font-variant-numeric: tabular-nums;
+  }
+  .unit .lbl{ font-size:.62rem; letter-spacing:.18em; text-transform:uppercase; color:var(--lavender); margin-top:.3rem; }
+
+  /* reveal */
+  .reveal{
+    position:relative; z-index:2; text-align:center; display:none;
+    margin-top: 1rem;
+  }
+  .reveal h2{
+    font-family:'Fraunces', serif; font-style:italic; font-weight:600;
+    font-size: clamp(2.4rem, 9vw, 5.2rem);
+    background: linear-gradient(90deg, var(--gold), var(--pink), var(--lavender), var(--gold));
+    background-size: 300% 100%;
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation: hueShift 4s linear infinite, pop .8s ease;
+  }
+  @keyframes pop{ 0%{ transform: scale(.7); opacity:0; } 60%{ transform: scale(1.06); } 100%{ transform: scale(1); opacity:1; } }
+  .reveal p{ margin-top:1rem; font-size:1.1rem; color:var(--cream); opacity:.9; max-width:520px; }
+
+  /* love letter note */
+  .letter{
+    position:relative; z-index:2;
+    display:none;
+    max-width: 620px;
+    margin: 2.8rem auto 0;
+    background:
+      repeating-linear-gradient(180deg, rgba(0,0,0,0.015) 0px, rgba(0,0,0,0.015) 1px, transparent 1px, transparent 34px),
+      linear-gradient(180deg, #fbf3e6, #f2e3cd);
+    color: #3a2b22;
+    border-radius: 4px;
+    padding: clamp(2rem, 5vw, 3.2rem);
+    box-shadow: 0 24px 70px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.08);
+    opacity:0; transform: translateY(24px) rotate(0deg);
+  }
+  .letter.show{
+    animation: letterIn 1.2s ease forwards;
+  }
+  @keyframes letterIn{
+    0%{ opacity:0; transform: translateY(30px) rotate(0deg) scale(.97); }
+    100%{ opacity:1; transform: translateY(0) rotate(-0.6deg) scale(1); }
+  }
+  .tape{
+    position:absolute; width:78px; height:26px;
+    background: rgba(255,214,153,.55);
+    border: 1px solid rgba(255,255,255,.4);
+    box-shadow: 0 2px 6px rgba(0,0,0,.15);
+  }
+  .tape.left{ top:-14px; left:8%; transform: rotate(-8deg); }
+  .tape.right{ top:-14px; right:8%; transform: rotate(7deg); }
+  .polaroid{
+    width: 150px; margin: -3.6rem auto 1.4rem;
+    background:#fff; padding: 8px 8px 18px; border-radius:3px;
+    box-shadow: 0 10px 24px rgba(0,0,0,.35);
+    transform: rotate(-3deg);
+  }
+  .polaroid .frame{
+    width:100%; aspect-ratio:3/4; border-radius:2px;
+    background: radial-gradient(circle at 50% 42%, #ffd9e6, var(--pink) 70%, #c23f72 100%);
+    display:flex; align-items:center; justify-content:center;
+    font-size:2rem; overflow:hidden;
+  }
+  .seal{
+    width:46px; height:46px; border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, #ff8fb5, var(--pink) 60%, #c23f72 100%);
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.3rem; color:#fff3f7;
+    margin: 0 auto 1rem;
+    box-shadow: 0 4px 14px rgba(194,63,114,.5);
+  }
+  .letter .to{
+    font-family:'Caveat', cursive; font-weight:700;
+    font-size: clamp(2.1rem, 6vw, 2.8rem); line-height:1;
+    margin-bottom:1.2rem; color:#a83e6b;
+    text-align:center;
+  }
+  .letter p{
+    font-family:'Fraunces', serif; font-size: clamp(1rem, 2.2vw, 1.15rem);
+    line-height:1.8; color:#3a2b22; text-align:left;
+    opacity:0; transform: translateY(10px);
+  }
+  .letter.show p{ animation: lineIn .9s ease forwards; }
+  .letter.show p.p1{ animation-delay: .3s; }
+  .letter.show p.p2{ animation-delay: 1.6s; }
+  @keyframes lineIn{
+    to{ opacity:1; transform: translateY(0); }
+  }
+  .letter .sign{
+    margin-top:1.8rem; text-align:right;
+    font-family:'Caveat', cursive; font-weight:700;
+    font-size: clamp(1.8rem, 4vw, 2.3rem); color:#a83e6b;
+    opacity:0; transform: translateY(10px);
+  }
+  .letter.show .sign{ animation: lineIn .9s ease forwards; animation-delay: 2.8s; }
+
+  /* proof section */
+  .proof{
+    position:relative; z-index:2; text-align:center;
+    margin-top: 2.8rem;
+    display:none;
+    opacity:0; transform: translateY(18px);
+  }
+  .proof.show{ animation: letterIn 1s ease forwards; }
+  .proof h3{
+    font-family:'Fraunces', serif; font-style:italic; font-weight:600;
+    font-size: clamp(1.5rem, 4.5vw, 2.1rem);
+    color: var(--cream);
+  }
+  .proof-btn{
+    margin-top:1.2rem;
+    font-family:'Quicksand', sans-serif; font-weight:700; font-size:.95rem;
+    letter-spacing:.06em; text-transform:uppercase;
+    color:#3a2b22;
+    background: linear-gradient(90deg, var(--gold), var(--pink));
+    border:none; border-radius: 999px;
+    padding: .85rem 2rem;
+    cursor:pointer;
+    box-shadow: 0 8px 22px rgba(255,110,168,.35);
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .proof-btn:hover{ transform: translateY(-2px); box-shadow: 0 12px 26px rgba(255,110,168,.45); }
+  .proof-btn:active{ transform: translateY(0); }
+  .proof-photo{
+    display:none;
+    max-width: 560px;
+    margin: 1.8rem auto 0;
+    opacity:0; transform: translateY(18px) scale(.97);
+  }
+  .proof-photo.show{ animation: letterIn 1s ease forwards; }
+  .proof-photo img{
+    width:100%; display:block; border-radius: 14px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5), 0 0 0 6px rgba(255,255,255,.06);
+  }
+  .proof-photo p{
+    margin-top:1rem; font-family:'Caveat', cursive; font-weight:600;
+    font-size:1.4rem; color: var(--pink);
+  }
+
+  footer{
+    position:relative; z-index:2; margin-top: 3rem;
+    font-size:.75rem; color:var(--lavender); opacity:.6; text-align:center;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .flame-svg, .title-wrap h2, .reveal h2, .heart, .star, .cake-scene.walk-off{ animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<h1 class="eyebrow">A little effort by your cutie to wish you</h1>
+<div class="title-wrap">
+  <h2>Happy Birthday, <span class="name-gap">Manya</span></h2>
+  <p>Counting down every second until it's officially your day.</p>
+</div>
+
+<div class="cake-scene" id="cakeScene">
+  <svg viewBox="0 0 220 240" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="flameGrad" cx="50%" cy="65%" r="65%">
+        <stop offset="0%" stop-color="#fff7d6"/>
+        <stop offset="55%" stop-color="#ffc857"/>
+        <stop offset="100%" stop-color="#ff9a3d"/>
+      </radialGradient>
+      <linearGradient id="tierPink" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#ffc2dc"/>
+        <stop offset="45%" stop-color="#ff6ea8"/>
+        <stop offset="100%" stop-color="#b8386a"/>
+      </linearGradient>
+      <linearGradient id="tierCream" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#fff3d6"/>
+        <stop offset="45%" stop-color="#ffc857"/>
+        <stop offset="100%" stop-color="#c97a1f"/>
+      </linearGradient>
+      <radialGradient id="icingTop" cx="35%" cy="30%" r="75%">
+        <stop offset="0%" stop-color="#fff9ef"/>
+        <stop offset="100%" stop-color="#ffd7e8"/>
+      </radialGradient>
+      <radialGradient id="icingTopCream" cx="35%" cy="30%" r="75%">
+        <stop offset="0%" stop-color="#fffdf5"/>
+        <stop offset="100%" stop-color="#ffe6a8"/>
+      </radialGradient>
+      <radialGradient id="plateGrad" cx="50%" cy="35%" r="70%">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="100%" stop-color="#d9d2e0"/>
+      </radialGradient>
+      <radialGradient id="candleGrad" cx="30%" cy="20%" r="80%">
+        <stop offset="0%" stop-color="#fff6e6"/>
+        <stop offset="100%" stop-color="#e8b06a"/>
+      </radialGradient>
+      <filter id="softShadow" x="-40%" y="-40%" width="180%" height="180%">
+        <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.35"/>
+      </filter>
+    </defs>
+
+    <!-- cake -->
+    <g id="cake" filter="url(#softShadow)">
+      <ellipse cx="110" cy="219" rx="4" ry="0" fill="none"/>
+      <ellipse cx="110" cy="222" rx="90" ry="12" fill="#00000030"/>
+      <ellipse cx="110" cy="216" rx="92" ry="13" fill="url(#plateGrad)"/>
+
+      <!-- bottom tier -->
+      <rect x="38" y="160" width="144" height="50" rx="14" fill="url(#tierPink)"/>
+      <ellipse cx="110" cy="160" rx="72" ry="13" fill="url(#icingTop)"/>
+      <ellipse cx="50" cy="168" rx="7" ry="15" fill="url(#icingTop)"/>
+      <ellipse cx="68" cy="171" rx="7" ry="12" fill="url(#icingTop)"/>
+      <ellipse cx="90" cy="169" rx="7" ry="16" fill="url(#icingTop)"/>
+      <ellipse cx="112" cy="171" rx="7" ry="11" fill="url(#icingTop)"/>
+      <ellipse cx="134" cy="168" rx="7" ry="15" fill="url(#icingTop)"/>
+      <ellipse cx="152" cy="171" rx="7" ry="12" fill="url(#icingTop)"/>
+      <ellipse cx="170" cy="168" rx="7" ry="14" fill="url(#icingTop)"/>
+      <rect x="38" y="160" width="30" height="50" rx="14" fill="#ffffff" opacity=".12"/>
+
+      <!-- top tier -->
+      <rect x="66" y="120" width="88" height="44" rx="12" fill="url(#tierCream)"/>
+      <ellipse cx="110" cy="120" rx="44" ry="10" fill="url(#icingTopCream)"/>
+      <ellipse cx="78" cy="126" rx="6" ry="12" fill="url(#icingTopCream)"/>
+      <ellipse cx="94" cy="128" rx="6" ry="10" fill="url(#icingTopCream)"/>
+      <ellipse cx="126" cy="128" rx="6" ry="10" fill="url(#icingTopCream)"/>
+      <ellipse cx="142" cy="126" rx="6" ry="12" fill="url(#icingTopCream)"/>
+      <rect x="66" y="120" width="18" height="44" rx="12" fill="#ffffff" opacity=".12"/>
+
+      <!-- piped rosettes around top edge -->
+      <g fill="#fff3d6">
+        <circle cx="78" cy="114" r="6"/>
+        <circle cx="94" cy="111" r="6"/>
+        <circle cx="110" cy="109" r="6.5"/>
+        <circle cx="126" cy="111" r="6"/>
+        <circle cx="142" cy="114" r="6"/>
+      </g>
+      <g fill="#ffffff" opacity=".55">
+        <circle cx="76" cy="112" r="2.4"/>
+        <circle cx="92" cy="109" r="2.4"/>
+        <circle cx="110" cy="107" r="2.6"/>
+        <circle cx="128" cy="109" r="2.4"/>
+        <circle cx="144" cy="112" r="2.4"/>
+      </g>
+
+      <!-- berries + leaf garnish -->
+      <circle cx="98" cy="108" r="4.2" fill="#c23f72"/>
+      <circle cx="122" cy="108" r="4.2" fill="#e0567f"/>
+      <circle cx="96.5" cy="106.5" r="1.1" fill="#ffb3cf" opacity=".8"/>
+      <path d="M132 105 Q140 100 138 110 Q133 111 132 105Z" fill="#6fae6f"/>
+    </g>
+
+    <!-- candles -->
+    <g id="candles-svg">
+      <rect x="82" y="92" width="7" height="30" rx="3" fill="url(#candleGrad)"/>
+      <rect x="82" y="92" width="7" height="30" rx="3" fill="#fff" opacity=".18"/>
+      <rect x="82.5" y="98" width="6" height="3" fill="#ffffff" opacity=".55"/>
+      <rect x="82.5" y="106" width="6" height="3" fill="#ffffff" opacity=".55"/>
+      <rect x="84.5" y="86" width="2" height="8" fill="#5b4636"/>
+      <ellipse class="flame-svg" cx="85.5" cy="80" rx="6" ry="10" fill="url(#flameGrad)" style="animation-delay:.1s"/>
+      <circle class="smoke-svg" cx="85.5" cy="73" r="4" fill="rgba(230,230,230,.6)"/>
+
+      <rect x="106" y="84" width="8" height="38" rx="3" fill="url(#candleGrad)"/>
+      <rect x="106" y="84" width="8" height="38" rx="3" fill="#fff" opacity=".18"/>
+      <rect x="106.5" y="92" width="7" height="3" fill="#ffffff" opacity=".55"/>
+      <rect x="106.5" y="102" width="7" height="3" fill="#ffffff" opacity=".55"/>
+      <rect x="109" y="76" width="2" height="9" fill="#5b4636"/>
+      <ellipse class="flame-svg" cx="110" cy="69" rx="6.5" ry="11" fill="url(#flameGrad)" style="animation-delay:.35s"/>
+      <circle class="smoke-svg" cx="110" cy="61" r="4" fill="rgba(230,230,230,.6)"/>
+
+      <rect x="130" y="92" width="7" height="30" rx="3" fill="url(#candleGrad)"/>
+      <rect x="130" y="92" width="7" height="30" rx="3" fill="#fff" opacity=".18"/>
+      <rect x="130.5" y="98" width="6" height="3" fill="#ffffff" opacity=".55"/>
+      <rect x="130.5" y="106" width="6" height="3" fill="#ffffff" opacity=".55"/>
+      <rect x="132.5" y="86" width="2" height="8" fill="#5b4636"/>
+      <ellipse class="flame-svg" cx="133.5" cy="80" rx="6" ry="10" fill="url(#flameGrad)" style="animation-delay:.6s"/>
+      <circle class="smoke-svg" cx="133.5" cy="73" r="4" fill="rgba(230,230,230,.6)"/>
+    </g>
+  </svg>
+</div>
+
+<div id="countdownSection">
+  <div class="countdown-label">Time until my sugarplum's big day</div>
+  <div class="countdown">
+    <div class="unit"><div class="num" id="hh">00</div><div class="lbl">Hours</div></div>
+    <div class="unit"><div class="num" id="mm">00</div><div class="lbl">Minutes</div></div>
+    <div class="unit"><div class="num" id="ss">00</div><div class="lbl">Seconds</div></div>
+  </div>
+</div>
+
+<div class="reveal" id="reveal">
+  <h2>It's your day, Manya! 🎉</h2>
+  <p>Happy Birthday! Here's to another year as bright, warm, and wonderful as you are. Hope it's filled with everything that makes you smile.</p>
+</div>
+
+<div class="letter" id="letter">
+  <div class="tape left"></div>
+  <div class="tape right"></div>
+  <!-- swap the heart below for <img src="your-photo.jpg" style="width:100%;height:100%;object-fit:cover;border-radius:2px;"> to use a real photo -->
+  <div class="polaroid"><div class="frame"><img src="manya.jpg" alt="Manya" style="width:100%;height:100%;object-fit:contain;"></div></div>
+  <div class="to">To my Manya</div>
+  <p class="p1">On 19th of July 2007 the world saw just another child being born — but for me it wasn't just another child, it was the day my guardian angel and my wife was born. The girl who'd later help me see love in a way no one ever could, and no one ever can, even if they tried. A girl who can make me cry happy tears and make me laugh out loud whenever she pleased. It was not just love, but someone wayyy too special for me — and that someone was you.</p>
+  <p class="p2">Thank you sooo much, Manya, for everything — for all the laughs, the tears, the smiles you gave to this world. I know God's looking down as proud as they can be. Keep loving, keep laughing. I pray and wish that you succeed in whatever you do, and I always have your back, in every situation. 🥰😘</p>
+  <div class="sign">— Rishi</div>
+</div>
+
+<div class="proof">
+  <h3>Proof that you're an angel</h3>
+  <button class="proof-btn" id="proofBtn">See proof</button>
+  <div class="proof-photo" id="proofPhoto">
+    <img src="us.jpg" alt="Us">
+    <p>exhibit A: that smile</p>
+  </div>
+</div>
+
+<footer>made with ♥ for Manya</footer>
+
+<script>
+  // ambient stars
+  const starsEl = document.getElementById('stars');
+  for(let i=0;i<60;i++){
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.left = Math.random()*100+'vw';
+    s.style.top = Math.random()*100+'vh';
+    s.style.animationDelay = (Math.random()*3)+'s';
+    s.style.animationDuration = (2+Math.random()*3)+'s';
+    starsEl.appendChild(s);
+  }
+
+  // floating hearts
+  function spawnHeart(){
+    const h = document.createElement('div');
+    h.className = 'heart';
+    h.textContent = ['♥','❤','💗'][Math.floor(Math.random()*3)];
+    h.style.left = Math.random()*100+'vw';
+    h.style.setProperty('--drift', (Math.random()*80-40)+'px');
+    h.style.animationDuration = (6+Math.random()*6)+'s';
+    h.style.fontSize = (1+Math.random()*1.2)+'rem';
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(), 13000);
+  }
+  setInterval(spawnHeart, 700);
+  for(let i=0;i<8;i++) setTimeout(spawnHeart, i*300);
+
+  const cakeScene = document.getElementById('cakeScene');
+
+  // countdown to next midnight
+  function getTarget(){
+    const now = new Date();
+    const t = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1, 0,0,0,0);
+    return t;
+  }
+  const target = getTarget();
+  const hhEl = document.getElementById('hh');
+  const mmEl = document.getElementById('mm');
+  const ssEl = document.getElementById('ss');
+  const countdownSection = document.getElementById('countdownSection');
+  const revealEl = document.getElementById('reveal');
+  let fired = false;
+
+  function pad(n){ return String(n).padStart(2,'0'); }
+
+  function tick(){
+    const now = new Date();
+    let diff = target - now;
+    if(diff <= 0 && !fired){
+      fired = true;
+      hhEl.textContent='00'; mmEl.textContent='00'; ssEl.textContent='00';
+      onMidnight();
+      return;
+    }
+    if(diff > 0){
+      const h = Math.floor(diff/3600000);
+      const m = Math.floor((diff%3600000)/60000);
+      const s = Math.floor((diff%60000)/1000);
+      hhEl.textContent = pad(h);
+      mmEl.textContent = pad(m);
+      ssEl.textContent = pad(s);
+    }
+  }
+  const timer = setInterval(tick, 1000);
+  tick();
+
+  function blowOutCandles(){
+    document.querySelectorAll('.flame-svg').forEach((f, i)=>{
+      setTimeout(()=> f.classList.add('blown'), i*180);
+    });
+    document.querySelectorAll('.smoke-svg').forEach((s, i)=>{
+      setTimeout(()=> s.classList.add('blown'), i*180);
+    });
+  }
+
+  function floatCakeOff(){
+    cakeScene.classList.add('walk-off');
+  }
+
+  let heartShape = null;
+  function getHeartShape(){
+    if(heartShape) return heartShape;
+    if(typeof confetti !== 'function' || !confetti.shapeFromText) return null;
+    heartShape = confetti.shapeFromText({ text: '❤️', scalar: 3.2 });
+    return heartShape;
+  }
+
+  function fireConfettiBothSides(){
+    if(typeof confetti !== 'function') return;
+    const duration = 4200;
+    const end = Date.now() + duration;
+    const heart = getHeartShape();
+
+    (function frame(){
+      confetti({
+        particleCount: 6,
+        angle: 60,
+        spread: 65,
+        origin: { x: 0, y: 0.7 },
+        colors: ['#ffc857','#ff6ea8','#c9b6e4','#f6ede3']
+      });
+      confetti({
+        particleCount: 6,
+        angle: 120,
+        spread: 65,
+        origin: { x: 1, y: 0.7 },
+        colors: ['#ffc857','#ff6ea8','#c9b6e4','#f6ede3']
+      });
+      // hearts drifting up alongside the confetti
+      if(heart){
+        confetti({
+          particleCount: 2,
+          angle: 65,
+          spread: 50,
+          startVelocity: 32,
+          scalar: 1.4,
+          shapes: [heart],
+          origin: { x: 0, y: 0.75 }
+        });
+        confetti({
+          particleCount: 2,
+          angle: 115,
+          spread: 50,
+          startVelocity: 32,
+          scalar: 1.4,
+          shapes: [heart],
+          origin: { x: 1, y: 0.75 }
+        });
+      }
+      if(Date.now() < end){ requestAnimationFrame(frame); }
+    })();
+
+    // big opening bursts, color + heart, from both corners
+    setTimeout(()=>{
+      confetti({particleCount:120, spread:100, origin:{x:0, y:0.6}, colors:['#ffc857','#ff6ea8','#c9b6e4','#f6ede3']});
+      confetti({particleCount:120, spread:100, origin:{x:1, y:0.6}, colors:['#ffc857','#ff6ea8','#c9b6e4','#f6ede3']});
+      if(heart){
+        confetti({particleCount:26, spread:90, startVelocity:38, scalar:1.6, shapes:[heart], origin:{x:0, y:0.55}});
+        confetti({particleCount:26, spread:90, startVelocity:38, scalar:1.6, shapes:[heart], origin:{x:1, y:0.55}});
+      }
+    }, 200);
+  }
+
+  function revealLetter(){
+    const letter = document.getElementById('letter');
+    letter.style.display = 'block';
+    requestAnimationFrame(()=> letter.classList.add('show'));
+    letter.scrollIntoView({ behavior:'smooth', block:'center' });
+  }
+
+  const proofSection = document.querySelector('.proof');
+  function revealProof(){
+    proofSection.style.display = 'block';
+    requestAnimationFrame(()=> proofSection.classList.add('show'));
+  }
+
+  const proofBtn = document.getElementById('proofBtn');
+  const proofPhoto = document.getElementById('proofPhoto');
+  proofBtn.addEventListener('click', ()=>{
+    proofPhoto.style.display = 'block';
+    requestAnimationFrame(()=> proofPhoto.classList.add('show'));
+    proofBtn.style.display = 'none';
+    proofPhoto.scrollIntoView({ behavior:'smooth', block:'center' });
+  });
+
+  function onMidnight(){
+    clearInterval(timer);
+    blowOutCandles();
+    setTimeout(floatCakeOff, 900);
+    setTimeout(()=>{
+      countdownSection.style.display='none';
+      revealEl.style.display='block';
+      fireConfettiBothSides();
+    }, 2700);
+    setTimeout(revealLetter, 5000);
+    setTimeout(revealProof, 6600);
+  }
+</script>
+</body>
+</html>
